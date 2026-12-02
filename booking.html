@@ -1,7 +1,8 @@
+
 var SHEET_ID   = '1TXb73OGyWnUqiMGiB70s-gOsR7tvoCsCuqKdNwHxqPw';
 var SHEET_NAME = '予約一覧';
 var NOTIFY_EMAIL = 'info@clean-hunter.com';
-
+ 
 var HEADERS = [
   '送信日時','LINE名またはお名前','希望連絡方法','メールアドレス','電話番号',
   '作業場所','希望作業','エアコン台数','お掃除機能','エアコンメーカー型番',
@@ -10,13 +11,13 @@ var HEADERS = [
   '第1希望日','第1希望時間帯','第2希望日','第2希望時間帯','駐車場','備考',
   '知ったきっかけ'
 ];
-
+ 
 function doPost(e) {
   try {
     var ss    = SpreadsheetApp.openById(SHEET_ID);
     var sheet = ss.getSheetByName(SHEET_NAME);
     if (!sheet) { sheet = ss.insertSheet(SHEET_NAME); }
-
+ 
     // データ受け取り（URLSearchParams形式）
     var params = {};
     if (e.postData && e.postData.contents) {
@@ -31,7 +32,7 @@ function doPost(e) {
     } else if (e.parameter) {
       params = e.parameter;
     }
-
+ 
     // ヘッダー行がなければ追加
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(HEADERS);
@@ -47,7 +48,7 @@ function doPost(e) {
       nh.setBackground('#1a73e8');
       nh.setFontColor('#ffffff');
     }
-
+ 
     // データ行を追加
     sheet.appendRow([
       new Date(),
@@ -74,7 +75,7 @@ function doPost(e) {
       params.notes             || '',
       params.how_found         || ''
     ]);
-
+ 
     // 担当者へ通知メール
     var subject = '【仮予約】' + (params.line_name || '不明') + ' 様より仮予約が届きました';
     var body = [
@@ -94,11 +95,11 @@ function doPost(e) {
       '知ったきっかけ：' + (params.how_found || '（未回答）')
     ].join('\n');
     MailApp.sendEmail(NOTIFY_EMAIL, subject, body);
-
+ 
     return ContentService
       .createTextOutput(JSON.stringify({ result: 'success' }))
       .setMimeType(ContentService.MimeType.JSON);
-
+ 
   } catch (err) {
     Logger.log('エラー: ' + err.toString());
     return ContentService
@@ -106,7 +107,7 @@ function doPost(e) {
       .setMimeType(ContentService.MimeType.JSON);
   }
 }
-
+ 
 // テスト用関数
 function testDoPost() {
   var mockEvent = {

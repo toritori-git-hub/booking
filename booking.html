@@ -104,8 +104,8 @@
 
       <div class="field-group">
         <label>① LINE名 または お名前<span class="req">必須</span></label>
-        <p class="field-desc">LINEをご利用の方はLINEのお名前を、ご利用でない方はお名前をご入力ください。</p>
-        <input type="text" name="line_name" placeholder="例：山田 太郎" required>
+        <p class="field-desc" id="nameDesc">LINEをご利用の方はLINEのお名前を、ご利用でない方はお名前をご入力ください。</p>
+        <input type="text" name="line_name" id="nameInput" placeholder="例：山田 太郎" required>
       </div>
 
       <div class="field-group">
@@ -137,14 +137,14 @@
 
       <div class="field-group" id="emailGroup" style="display:none;">
         <label>メールアドレス<span id="emailReqBadge" class="req">必須</span></label>
-        <p class="field-desc">メールでの連絡をご希望の方はご入力ください。</p>
+        <p class="field-desc">メールでのご連絡をご希望の方は、必ずご入力ください。</p>
         <input type="email" name="email" id="emailInput" placeholder="例：example@email.com">
       </div>
 
-      <div class="field-group" id="phoneGroup" style="display:none;">
+      <div class="field-group" id="phoneGroup">
         <label>電話番号<span id="phoneReqBadge" class="req">必須</span></label>
-        <p class="field-desc">電話での連絡をご希望の方はご入力ください。</p>
-        <input type="tel" name="phone" id="phoneInput" placeholder="例：090-0000-0000">
+        <p class="field-desc">作業当日や日程調整で、お電話が必要になる場合があります。</p>
+        <input type="tel" name="phone" id="phoneInput" placeholder="例：090-0000-0000" required>
       </div>
 
       <div class="field-group">
@@ -318,12 +318,13 @@
       <div id="successLine">
         <div class="caution">
           ⚠️ <strong>まだ予約は確定しておりません。</strong><br>
-          確認漏れ防止のため、<br>この画面を閉じる前に<br>必ずLINEへ<br>
-          <span class="big">「予約送信済み」</span>
-          と送信してください。<br><br>
+          確認漏れ防止のため、<br>この画面を閉じる前に<br>必ずLINEのトーク画面で<br>
+          <span class="big">スタンプを1つ送信</span>
+          してください。<br>
+          （どのスタンプでもOKです）<br><br>
           フォーム内容を確認後、<br>担当者よりご連絡いたします。
         </div>
-        <a class="line-btn" href="https://line.me/R/ti/p/%40jte8849v" target="_blank">💬 LINEへ戻る</a>
+        <a class="line-btn" href="https://line.me/R/ti/p/%40jte8849v" target="_blank">💬 LINEを開いてスタンプを送る</a>
       </div>
       <div id="successOther" style="display:none;">
         <div class="caution">
@@ -554,14 +555,14 @@ document.addEventListener('DOMContentLoaded', function() {
   if (contactMethod) contactMethod.addEventListener('change', function() {
     var val = this.value;
     var showEmail = (val === 'メール');
-    var showPhone = (val === '電話');
     var showLine  = (val === 'LINE');
     if (emailGroup) emailGroup.style.display = showEmail ? 'block' : 'none';
-    if (phoneGroup) phoneGroup.style.display = showPhone ? 'block' : 'none';
     if (emailInput) { emailInput.required = (val === 'メール'); if (!showEmail) emailInput.value = ''; }
-    if (phoneInput) { phoneInput.required = (val === '電話');   if (!showPhone) phoneInput.value = ''; }
     if (emailReqBadge) { emailReqBadge.textContent = (val === 'メール') ? '必須' : '任意'; emailReqBadge.className = (val === 'メール') ? 'req' : 'opt'; }
-    if (phoneReqBadge) { phoneReqBadge.textContent = (val === '電話') ? '必須' : '任意'; phoneReqBadge.className = (val === '電話') ? 'req' : 'opt'; }
+    // LINE選択時は、LINEの表示名をそのまま入力してもらう
+    var nameDesc = g('nameDesc'), nameInput = g('nameInput');
+    if (nameDesc) nameDesc.textContent = showLine ? 'LINEに表示されているお名前を、そのままご入力ください（確認のため必須です）。' : 'LINEをご利用の方はLINEのお名前を、ご利用でない方はお名前をご入力ください。';
+    if (nameInput) nameInput.placeholder = showLine ? '例：LINEの表示名' : '例：山田 太郎';
     // LINE友だち追加案内の表示切り替え
     var lineNotice = g('lineNotice');
     if (lineNotice) lineNotice.style.display = showLine ? 'block' : 'none';
